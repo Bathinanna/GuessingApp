@@ -2,6 +2,7 @@ import java.util.Scanner;
 
 public class GuessingApp {
     public static void main(String[] args) {
+
         GameConfig config = new GameConfig();
         config.showRules();
 
@@ -10,15 +11,26 @@ public class GuessingApp {
         int hintCount = 0;
 
         while (attempts < config.getMaxAttempts()) {
-            System.out.print("Enter your guess: ");
+            System.out.print("Enter your guess (or 'q' to quit): ");
 
-            if (!scanner.hasNextInt()) {
-                System.out.println("Invalid input. Enter a whole number.");
-                scanner.next(); // discard invalid token
-                continue;       // do not count this as an attempt
+            String raw = scanner.nextLine();
+
+            // Optional quit
+            if ("q".equalsIgnoreCase(raw)) {
+                System.out.println("Exiting game. Goodbye!");
+                break;
             }
 
-            int guess = scanner.nextInt();
+            int guess;
+            try {
+                // UC4 validation (numeric + range)
+                guess = InputValidator.validateAndParse(raw, config.getMin(), config.getMax());
+            } catch (InvalidInputException ex) {
+                // Do not count invalid input as an attempt
+                System.out.println(ex.getMessage());
+                continue;
+            }
+
             attempts++;
 
             String result = GuessValidator.validateGuess(guess, config.getTargetNumber());
@@ -36,10 +48,16 @@ public class GuessingApp {
             System.out.println(result);
 
             if ("CORRECT".equals(result)) {
+                System.out.println("You guessed it in " + attempts + " attempts.");
                 break;
             }
         }
 
-       scanner.close();
+        // Simple end message if attempts exhausted
+        if (attempts >= config.getMaxAttempts()) {
+            System.out.println("Out of attempts. The number was " + config.getTargetNumber() + ".");
+        }
+
+        scanner.close();
     }
 }

@@ -8,14 +8,10 @@ public class GameConfig {
     private final int MAX_HINTS = 3;
 
     private int targetNumber;
-    private int attemptsUsed;
-    private int hintsUsed;
 
     public GameConfig() {
         Random random = new Random();
         this.targetNumber = random.nextInt(MAX - MIN + 1) + MIN;
-        this.attemptsUsed = 0;
-        this.hintsUsed = 0;
     }
 
     public int getTargetNumber() {
@@ -30,9 +26,21 @@ public class GameConfig {
         return MAX_HINTS;
     }
 
+    // NEW for UC4
+    public int getMin() {
+        return MIN;
+    }
+
+    // NEW for UC4
+    public int getMax() {
+        return MAX;
+    }
+
     public void showRules() {
+        System.out.println("Welcome to the Guessing App!");
         System.out.println(" Guess a number between " + MIN + " and " + MAX);
         System.out.println("You have " + MAX_ATTEMPTS + " attempts.");
         System.out.println("Hints will be provided after wrong guesses.\n");
     }
 }
+
