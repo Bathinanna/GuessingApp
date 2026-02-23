@@ -7,15 +7,25 @@ public class GuessingApp {
         config.showRules();
 
         Scanner scanner = new Scanner(System.in);
+
+        // Ask player name once
+        System.out.print("Enter player name: ");
+        String player = scanner.nextLine().trim();
+        if (player.isEmpty()) {
+            player = "Unknown";
+        }
+
         int attempts = 0;
         int hintCount = 0;
+        boolean won = false;
+
+        long startTime = System.currentTimeMillis();
 
         while (attempts < config.getMaxAttempts()) {
             System.out.print("Enter your guess (or 'q' to quit): ");
 
             String raw = scanner.nextLine();
 
-            // Optional quit
             if ("q".equalsIgnoreCase(raw)) {
                 System.out.println("Exiting game. Goodbye!");
                 break;
@@ -23,12 +33,11 @@ public class GuessingApp {
 
             int guess;
             try {
-                // UC4 validation (numeric + range)
-                guess = InputValidator.validateAndParse(raw, config.getMin(), config.getMax());
+                // UC4: Validation using ValidationService
+                guess = ValidationService.validateAndParse(raw, config.getMin(), config.getMax());
             } catch (InvalidInputException ex) {
-                // Do not count invalid input as an attempt
                 System.out.println(ex.getMessage());
-                continue;
+                continue; // invalid input does not consume attempt
             }
 
             attempts++;
@@ -49,13 +58,30 @@ public class GuessingApp {
 
             if ("CORRECT".equals(result)) {
                 System.out.println("You guessed it in " + attempts + " attempts.");
+                won = true;
                 break;
             }
         }
 
-        // Simple end message if attempts exhausted
-        if (attempts >= config.getMaxAttempts()) {
+        if (!won && attempts >= config.getMaxAttempts()) {
             System.out.println("Out of attempts. The number was " + config.getTargetNumber() + ".");
+        }
+
+        long durationMs = System.currentTimeMillis() - startTime;
+
+        // UC5: persist the result for later reference
+        boolean saved = StorageService.saveResult(
+            player,
+            attempts,
+            config.getTargetNumber(),
+            won,
+            durationMs
+        );
+
+        if (saved) {
+            System.out.println("Game result saved to game_results.txt");
+        } else {
+            System.out.println("Game result could not be saved.");
         }
 
         scanner.close();

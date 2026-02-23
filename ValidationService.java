@@ -1,4 +1,4 @@
-public class InputValidator {
+public class ValidationService {
 
     // Parses and validates the raw input string.
     // Throws InvalidInputException on any invalid input.
